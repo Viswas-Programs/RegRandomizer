@@ -1,0 +1,60 @@
+import winreg, ctypes, sys
+import tkinter.messagebox as msg
+import random
+def reqAdmin():
+    try:
+        result = ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, " ".join(sys.argv), None, 1)
+        return result > 32
+    except Exception as e:
+        print("Error:", e)
+        return False
+def isAdmin():
+    try:return ctypes.windll.shell32.IsUserAnAdmin()
+    except:return False
+def walk_keys(root, path=""):
+    """Yield the full path of every subkey under root\\path, recursively."""
+    try:
+        with winreg.OpenKey(root, path, 0, winreg.KEY_READ) as key:
+            index = 0
+            while True:
+                try: name = winreg.EnumKey(key, index)
+                except OSError: break
+                index += 1
+                child = f"{path}\\{name}" if path else name
+                yield child
+                yield from walk_keys(root, child)
+    except OSError: pass
+def generateRandomCharacter():
+    charactersToGenerate = r"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ~`1!2@3#4$5%6^7&8*9(0)-_=+[]{}\;'<>?,./"
+    return charactersToGenerate[random.randint(0, len(charactersToGenerate)-1)]
+def getRandomizedDataForRegKey(keyData):
+    length = len(keyData)
+    string = ""
+    for i in range(length): string += generateRandomCharacter()
+    return string
+EXCLUSION_LIST = []
+def main():
+    act = msg.askyesno("Know what you're doing???", "If you don't know what this is, press NO. Only run this in a VM. Dev is not responsible for damages", icon="warning")
+    if act == False: return
+    if not isAdmin(): 
+        if not reqAdmin(): return
+    ALL_MAINKEYS_MAP = {winreg.HKEY_LOCAL_MACHINE: ["SOFTWARE", "SYSTEM"], winreg.HKEY_CURRENT_USER: ["AppEvents", "Console", "Control Panel", "Environment", "EUDC", "Keyboard Layout", "Network", "Printers", "SOFTWARE", "System", "Volatile Environment"]}
+    for mainKey, mapKey in list(ALL_MAINKEYS_MAP.items()):
+        for subMapKey in mapKey:
+            for subkey in walk_keys(mainKey, subMapKey):
+                try:
+                    with winreg.OpenKey(mainKey, subkey, 0, winreg.KEY_ALL_ACCESS) as key:
+                        n_sub, n_val, _ = winreg.QueryInfoKey(key)
+                        for i in range(n_val):
+                            name, data, vtype = winreg.EnumValue(key, i)
+                            if vtype in [winreg.REG_SZ, winreg.REG_LIST_SZ]:
+                                InExclusionList = False 
+                                for excl in EXCLUSION_LIST: 
+                                    if (str(subkey)+"\\"+str(name)).find(excl) != -1: InExclusionList = True
+                                try: 
+                                    if not InExclusionList: winreg.SetValueEx(key, name, 0, vtype, getRandomizedDataForRegKey(data))
+                                except Exception as EXP: print(f"NOT DONE: {subMapKey} - \\{subkey}\\{name}", EXP)
+                                else: print(f"DONE: {subMapKey} - \\{subkey}\\{name}")
+                except OSError: pass
+
+main()

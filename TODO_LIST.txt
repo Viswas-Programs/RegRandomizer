@@ -1,0 +1,8 @@
+Reg keys that we can change to make the machine boot but still have problems:
+HKLM/Software EXCEPT HKLM/Software/Microsoft/Cryptography, HKLM/Software/Microsoft/UserManager, HKLM/Software/Microsoft/Windows/CurrentVersion/ - Authentication, Bitlocker, Explorer, HKLM/Software/Microsoft/Windows NT/CurrentVersion/ - Windows, Winlogon, 
+HKLM/System EXCEPT HKLM/System/DriverDatabase
+HKCU
+HKCR ALL EXCEPT .bat, .exe, .dll, .inf, .sys, .dat, .bin, .NLS, 
+SOFTWARE\Microsoft\Windows\CurrentVersion\Themes
+
+#["SOFTWARE\\Microsoft\\Cryptography", "SOFTWARE\\Microsoft\\UserManager", "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication", "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Bitlocker", "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer", "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Windows", "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon"]
